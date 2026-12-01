@@ -19,5 +19,5 @@ Use system sans-serif for the interface. Use short sentence-case labels. Pair st
 
 - Lead with rows checked, affected rows, and rule failures. Show the eligible denominator with rates.
 - Place the failure filter directly above the affected-record table. Keep original values legible and show when the preview is capped.
-- Put Kenny's joke first in the remediation panel, followed by the issue summary and actionable fixes. Keep the issue metrics visible on their own.
+- Put Kenny's joke first in the remediation panel, followed by the issue summary and actionable fixes. Show whether Ollama or local templates selected the advice. Keep the Spark metrics visible on their own.
 - Use brief, actionable input errors. Avoid decorative labels, filler text, stock imagery, and placeholder metrics.

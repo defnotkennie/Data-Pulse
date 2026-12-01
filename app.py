@@ -8,6 +8,7 @@ from pyspark.sql import functions as F
 from pyspark.errors import PySparkException
 
 from datapulse.intake import CsvInputError, read_csv
+from datapulse.kenny import summarize
 from datapulse.quality import Rule, profile, validate
 from datapulse.reporting import percent, report_csv, rule_label
 from datapulse.spark import local_spark, to_dataframe
@@ -91,6 +92,22 @@ def render_results(headers, profiles, result):
         st.caption(f"Showing up to {PREVIEW_LIMIT} matching records.")
 
 
+def render_kenny(headers, result):
+    if not result.findings or not result.rows:
+        return
+    st.header("Kenny")
+    if st.button("Generate Kenny's summary"):
+        with st.spinner("Kenny is reviewing the findings…"):
+            st.session_state.kenny_summary = summarize(result, headers)
+    summary = st.session_state.get("kenny_summary")
+    if summary:
+        st.text(summary.roast)
+        st.text(summary.overview)
+        for index, action in enumerate(summary.recommendations, start=1):
+            st.text(f"{index}. {action}")
+        st.caption(summary.source)
+
+
 def main():
     st.set_page_config(page_title="DataPulse", layout="wide")
     st.title("DataPulse")
@@ -100,6 +117,7 @@ def main():
     if uploaded is None and not use_demo:
         st.session_state.pop("dataset", None)
         st.session_state.pop("analysis", None)
+        st.session_state.pop("kenny_summary", None)
         return
 
     content = uploaded.getvalue() if uploaded is not None else demo_content()
@@ -107,6 +125,7 @@ def main():
     cached = st.session_state.get("dataset")
     if cached is None or cached[0] != dataset_id:
         st.session_state.pop("analysis", None)
+        st.session_state.pop("kenny_summary", None)
         st.session_state.pop("dataset", None)
         try:
             dataset = read_csv(content)
@@ -132,6 +151,7 @@ def main():
 
     if run:
         st.session_state.pop("analysis", None)
+        st.session_state.pop("kenny_summary", None)
         rules = []
         if duplicates:
             rules.append(Rule("duplicate_row"))
@@ -154,6 +174,7 @@ def main():
         previous_id, profiles, result = st.session_state.analysis
         if previous_id == dataset_id:
             render_results(headers, profiles, result)
+            render_kenny(headers, result)
         else:
             st.session_state.pop("analysis", None)
 
