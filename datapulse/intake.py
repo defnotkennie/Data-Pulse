@@ -36,8 +36,8 @@ def read_csv(content: bytes) -> CsvDataset:
                     continue
                 if len(fields) != len(headers):
                     raise CsvInputError(
-                        f"Record {record_number} has {len(fields)} fields. "
-                        f"The header defines {len(headers)}."
+                        f"Record {record_number} has {len(fields)} "
+                        f"{'field' if len(fields) == 1 else 'fields'}. Expected {len(headers)}."
                     )
                 records.append(tuple(fields))
         except UnicodeDecodeError as exc:

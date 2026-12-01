@@ -98,16 +98,17 @@ def _request_model(payload: dict) -> str:
     if model.casefold().endswith(("-cloud", ":cloud")):
         raise ValueError("Kenny requires a local Ollama model.")
 
-    response = Client(host=host, timeout=60, trust_env=False).chat(
-        model=model,
-        messages=[
-            {"role": "system", "content": PROMPT},
-            {"role": "user", "content": json.dumps(payload)},
-        ],
-        format=RemediationPlan.model_json_schema(),
-        think=False,
-        options={"temperature": 0, "num_predict": 240, "num_ctx": 4096},
-    )
+    with Client(host=host, timeout=60, trust_env=False) as client:
+        response = client.chat(
+            model=model,
+            messages=[
+                {"role": "system", "content": PROMPT},
+                {"role": "user", "content": json.dumps(payload)},
+            ],
+            format=RemediationPlan.model_json_schema(),
+            think=False,
+            options={"temperature": 0, "num_predict": 240, "num_ctx": 4096},
+        )
     return response.message.content or ""
 
 

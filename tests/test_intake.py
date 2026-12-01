@@ -21,7 +21,7 @@ class IntakeTests(TestCase):
         for source, message in (
             (b"", "header"),
             (b"a,A\n1,2", "unique"),
-            (b"a,b\n1", "1 fields"),
+            (b"a,b\n1", "1 field\\."),
             (b'a\n"unterminated', "quoting"),
             (b"a\n\xff", "UTF-8"),
         ):
